@@ -224,6 +224,54 @@ const h = [
       change: () => p.click("#forget"),
       bad: /mã hóa đơn/,
     });
+    const pasted = fs
+      .readFileSync("public/HoaDon.csv", "utf8")
+      .trim()
+      .split(/\r?\n/)
+      .map((s, i) => {
+        const row = s.split(",");
+        if (i) {
+          const [y, m, d] = row[1].split("-");
+          row[1] = Number(m) + "/" + Number(d) + "/" + y;
+          for (const k of [6, 7]) row[k] = String(Number(row[k]));
+        }
+        return row;
+      });
+    await test("Dán A:H không có tổng, 596 ô thuế ba số lẻ", pasted, {
+      paste: true,
+      sum: "322.966,75",
+      count: "1.000",
+      change: async () => {
+        console.log(
+          "A:H",
+          await get("#summary"),
+          (await get("#problems")).split("\n")[0],
+        );
+        if (process.env.REGRESSION_IMAGE)
+          await p.screenshot({ path: process.env.REGRESSION_IMAGE });
+        assert.equal(await get("#problems"), "");
+        assert.equal(await p.inputValue("#number"), "auto");
+      },
+    });
+    await test(
+      "Dán A:H dấu phẩy thập phân",
+      pasted.map((row) => row.map((v) => v.replace(".", ","))),
+      { paste: true, sum: "322.966,75", count: "1.000" },
+    );
+    await test("Chỉ có thuế ba số lẻ", set(7, "21.783"), {
+      paste: true,
+      bad: /phân cách/,
+    });
+    await test(
+      "Dữ liệu mâu thuẫn trong cột thuế",
+      [
+        h,
+        r.with(7, "21.783"),
+        r.with(0, "X").with(7, "1,23"),
+        r.with(0, "Y").with(7, "2.45"),
+      ],
+      { paste: true, bad: /phân cách/ },
+    );
     if (process.env.TEST_SHEETS) {
       const [formatted, raw] = JSON.parse(
         fs.readFileSync(process.env.TEST_SHEETS, "utf8"),
@@ -260,7 +308,7 @@ const h = [
           sum: "322.966,75",
           count: "1.000",
           change: async () => {
-            if (await p.isDisabled("#accept")) await choose("number", "us");
+            assert.equal(await p.inputValue("#number"), "auto");
           },
         });
     await p.setViewportSize({ width: 390, height: 844 });

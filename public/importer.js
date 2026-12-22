@@ -122,6 +122,35 @@ const Ledger = (() => {
       fail("ngày không tồn tại");
     return result;
   }
+  // Infer only from unambiguous text in the same column. Numeric Excel cells
+  // have no locale evidence, and a three-digit suffix alone proves nothing.
+  function columnMode(rows, start, j) {
+    const evidence = new Set();
+    let mode = null,
+      ambiguous = false;
+    for (let i = start; i < rows.length; i++) {
+      const cell = rows[i]?.[j];
+      if (typeof cell !== "string") continue;
+      const s = clean(cell);
+      if (/^[1-9]\d{0,2}[.,]\d{3}$/.test(s)) {
+        ambiguous = true;
+        continue;
+      }
+      if (!/[.,]/.test(s) || s.endsWith("%")) continue;
+      const valid = ["vi", "us"].filter((kind) => {
+        try {
+          amount(s, kind);
+          return true;
+        } catch {
+          return false;
+        }
+      });
+      if (valid.length !== 1 || (mode && mode !== valid[0])) return null;
+      mode = valid[0];
+      evidence.add(s);
+    }
+    return ambiguous && evidence.size >= 2 ? mode : null;
+  }
   function convert(rows, c) {
     const result = parse(rows, c);
     // Only resolve an ambiguous number when the complete invoice totals disambiguate it.
@@ -175,6 +204,21 @@ const Ledger = (() => {
       out = [],
       errors = [],
       warnings = new Set();
+    const modes = {};
+    if (number === "auto") {
+      for (const j of [6, 7, 8]) {
+        if (map[j] < 0) continue;
+        const mode = columnMode(rows, start, map[j]);
+        if (!mode) continue;
+        modes[j] = mode;
+        warnings.add(
+          (head[j] || "Tổng tiền") +
+            " dùng dấu " +
+            (mode === "us" ? "chấm" : "phẩy") +
+            " thập phân theo các số trong cùng cột.",
+        );
+      }
+    }
     let sum = 0,
       duplicates = 0;
     if (map[5] < 0) warnings.add("Thiếu số lượng, dùng 1 cho mỗi dòng.");
@@ -201,7 +245,7 @@ const Ledger = (() => {
         };
         const num = (j) => {
           try {
-            return amount(get(j), number);
+            return amount(get(j), modes[j] || number);
           } catch (e) {
             fail((head[j] || "Tổng tiền") + " • " + e.message);
           }
