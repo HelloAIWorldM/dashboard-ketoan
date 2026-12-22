@@ -1,18 +1,30 @@
-# Aqua · Đối soát bán hàng
+# Dashboard kế toán V2
 
-Dashboard HTML tĩnh cho kế toán. Mở public/index.html trong Chrome hoặc Edge. Khi triển khai Vercel, dùng thư mục đầu ra public, không cần máy chủ dữ liệu.
+[Mở ứng dụng](https://dashboard-ketoan.vercel.app/) · [Tải CSV mẫu](https://dashboard-ketoan.vercel.app/HoaDon.csv)
 
-## Sử dụng
+Ứng dụng đối soát bán hàng chạy trong trình duyệt. Khi mở trang, bạn sẽ thấy 1.000 hóa đơn mẫu có tổng thanh toán 322.966,7490. Để thử bộ lọc, chọn tháng 2/2019, Giza và Tiền mặt. Kết quả là 36 hóa đơn, tổng 10.798,20.
 
-1. Mở trang để xem 1.000 hóa đơn mẫu. Chọn tháng, chi nhánh hoặc kênh để lọc. Tìm mã chỉ lọc bảng chi tiết.
-2. Tải CSV mẫu. Giữ tiêu đề Mã hóa đơn, Ngày, Chi nhánh, Nhóm hàng, Thanh toán, Số lượng, Đơn giá, Thuế. Dùng ngày YYYY-MM-DD, số lượng nguyên dương, đơn giá và số tiền thuế không tách hàng nghìn. Mỗi mã chỉ dùng một lần. Đặt tên kênh tiền mặt là “Tiền mặt”.
-3. Nhập tệp .xlsx (trang HoaDon hoặc trang đầu) hoặc CSV UTF-8. Với Google Sheets, sao chép vùng A1:H đến dòng cuối có dữ liệu rồi chọn Dán bảng. Nhập và dán thay thế toàn bộ bảng. Thêm một dòng bằng + Hóa đơn.
-4. Xuất Excel lưu toàn bộ tám cột. Xuất CSV đã lọc lưu các kết quả gồm cả điều kiện tìm kiếm. Sau khi sửa trong Sheets hoặc Excel, nhập lại để xem thay đổi.
+## Nhập bảng mới
 
-Dữ liệu nhập được xử lý trong trình duyệt, mất khi tải lại hoặc đóng trang. Không có đồng bộ trực tiếp với Google Drive. Không đưa dữ liệu riêng vào kho mã công khai.
+1. Chọn **Nhập tệp** để đọc Excel (.xlsx, .xls) hoặc CSV/TSV UTF-8. Với Google Sheets, sao chép vùng có tiêu đề, chọn **Dán bảng** và dán bằng Ctrl+V. Cũng có thể tải xuống dưới dạng Excel rồi nhập.
+2. Xác nhận trang tính và hàng tiêu đề. Kiểm tra các cột ghép sẵn. Có thể chọn cột khác hoặc bỏ ghép. Cần mã hóa đơn, ngày và ít nhất một trong hai trường đơn giá hoặc tổng tiền. Thiếu số lượng thì dùng 1. Thiếu chi nhánh, nhóm hàng hay thanh toán thì dùng “Chưa rõ”.
+3. Chọn cách đọc ngày và số khi được hỏi. Ưu tiên ngày YYYY-MM-DD. Với văn bản 100.000, kiểu Việt Nam cho 100 nghìn, kiểu Mỹ cho 100. Số Excel được đọc theo giá trị gốc. Số lượng cần là số nguyên dương. Dùng một loại tiền tệ trong mỗi bảng.
+4. Thuế là tiền **từng dòng**. Ô Excel định dạng phần trăm hoặc văn bản 5% được tính theo tỷ lệ. Với giá trị thường, chọn “Thuế suất” cho số 5 hoặc “Tỷ lệ” cho 0,05 nếu muốn áp dụng 5%. Nếu thiếu thuế, chỉ đánh dấu thuế bằng 0 khi phù hợp.
+5. Chọn tổng trước hoặc sau thuế. Nếu đã ghép đơn giá và tổng, giá trị phải khớp đến 4 số lẻ. Không ghép tổng cả hóa đơn vào từng mặt hàng. Khi suy ra đơn giá từ tổng, phép chia không biểu diễn chính xác trong 4 số lẻ có thể bị từ chối.
+6. Nếu một mã có nhiều mặt hàng, kiểm tra từng dòng rồi bật **Nhiều dòng mỗi hóa đơn**. Cùng mã phải cùng ngày, chi nhánh và kênh. Mỗi dòng được cộng một lần, kể cả các dòng giống hệt nhau. Số hóa đơn tính theo số mã phân biệt.
+7. Xem trước tối đa 5 dòng, đối chiếu tổng toàn bảng và sửa các lỗi. **Nhập và thay bảng** thay toàn bộ dữ liệu của phiên. **Lưu cấu hình** lưu lựa chọn theo cấu trúc tiêu đề trong trình duyệt. Dùng **Xóa cấu hình** để bỏ thiết lập đã lưu.
 
-## Đối chiếu
+## Lưu dữ liệu
 
-Tổng mẫu 322.966,7490. Thêm 2 sản phẩm giá 100, thuế 10 sẽ được 1.001 hóa đơn với tổng 323.176,7490. Hiển thị làm tròn hai chữ số.
+- Chọn **+ Hóa đơn** để thêm mã mới. **Xuất Excel** lưu tất cả dòng đã chuẩn hóa thành 8 cột. **Xuất CSV đã lọc** lưu các dòng phù hợp cả bộ lọc và ô tìm mã.
+- Tải lại hoặc đóng trang sẽ mất dữ liệu nhập. Không đồng bộ trực tiếp với Drive. Giữ tệp gốc vì ứng dụng không lưu công thức, cột ngoài phạm vi và định dạng trang tính.
+- Ứng dụng không gửi bảng nhập lên máy chủ. Không đưa sổ thực tế vào kho mã. Không hỗ trợ hoàn hàng, số âm hoặc tự quy đổi tiền tệ.
 
-Dữ liệu mẫu chuẩn hóa từ [Supermarket Sales của faresashraf1001](https://www.kaggle.com/datasets/faresashraf1001/supermarket-sales). Thư viện đọc tệp [SheetJS CE](https://sheetjs.com/) có giấy phép kèm theo trong public.
+## Chạy và kiểm thử
+
+Mở public/index.html trong Chrome hoặc Edge. Trên Vercel chọn thư mục đầu ra public, không cần chạy lệnh build.
+
+Kiểm thử với Node.js 22 trở lên và Chrome đã cài đặt. Chạy npm install --no-save --no-package-lock playwright rồi node tests/import.cjs. Có thể truyền URL sau tên tệp để kiểm tra bản triển khai. Các ca tùy chọn dùng TEST_BOOK, TEST_CSV cho đường dẫn Excel/CSV và TEST_SHEETS cho JSON gồm hai ma trận 10 cột theo mẫu, lần lượt là dữ liệu hiển thị và số gốc. Các tệp bên ngoài không được đưa vào kho.
+
+Dữ liệu minh họa từ [Supermarket Sales của faresashraf1001](https://www.kaggle.com/datasets/faresashraf1001/supermarket-sales). Thư viện [SheetJS CE](https://sheetjs.com/) có giấy phép trong public.
+
