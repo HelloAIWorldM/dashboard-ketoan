@@ -167,6 +167,37 @@ const h = [
     ])
       await test(name, rows, { paste: true, change, day });
     await test("Đòi xác nhận ngày", set(1, "03/04/2026"), { bad: /thứ tự/ });
+    const ambiguous = r.with(1, "01/02/2026");
+    const january = r.with(0, "HD02").with(1, "01/15/2026");
+    const priorCards = await p.locator("#cards b").allTextContents();
+    for (const paste of [true, false]) {
+      await test("Ngày mơ hồ dù có dòng gợi ý kiểu Mỹ", [h, ambiguous, january], {
+        paste,
+        bad: /thứ tự/,
+        change: async () => {
+          assert.match(await get("#hints"), /Gợi ý.*tháng\/ngày\/năm/);
+        },
+      });
+      assert.deepEqual(await p.locator("#cards b").allTextContents(), priorCards);
+    }
+    await test("Chọn rõ ngày/tháng, giữ hai tháng khác nhau", [
+      h, ambiguous, january.with(1, "2026-01-15"),
+    ], {
+      paste: true,
+      change: () => choose("order", "dmy"),
+      day: "2026-02-01",
+      sum: "420.000,00",
+      count: "2",
+    });
+    assert.match(await get("#months"), /01\/2026.*02\/2026/s);
+    await test("Chọn rõ tháng/ngày", [h, ambiguous, january], {
+      change: () => choose("order", "mdy"),
+      day: "2026-01-15",
+      sum: "420.000,00",
+      count: "2",
+    });
+    assert.equal(await p.locator("main tbody tr").filter({ hasText: "HD01" }).locator("td").nth(1).textContent(), "2026-01-02");
+
     await test("Đòi xác nhận số", set(6, "100.000"), {
       paste: true,
       bad: /phân cách/,
@@ -242,6 +273,8 @@ const h = [
       sum: "322.966,75",
       count: "1.000",
       change: async () => {
+        assert(await p.isDisabled("#accept"));
+        await choose("order", "mdy");
         console.log(
           "A:H",
           await get("#summary"),
@@ -256,7 +289,7 @@ const h = [
     await test(
       "Dán A:H dấu phẩy thập phân",
       pasted.map((row) => row.map((v) => v.replace(".", ","))),
-      { paste: true, sum: "322.966,75", count: "1.000" },
+      { paste: true, sum: "322.966,75", count: "1.000", change: () => choose("order", "mdy") },
     );
     await test("Chỉ có thuế ba số lẻ", set(7, "21.783"), {
       paste: true,
@@ -308,6 +341,7 @@ const h = [
           sum: "322.966,75",
           count: "1.000",
           change: async () => {
+            if (label === "CSV ngày Mỹ") await choose("order", "mdy");
             assert.equal(await p.inputValue("#number"), "auto");
           },
         });

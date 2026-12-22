@@ -8,7 +8,7 @@
 
 1. Chọn **Nhập tệp** để đọc Excel (.xlsx, .xls) hoặc CSV/TSV UTF-8. Với Google Sheets, sao chép vùng có tiêu đề, chọn **Dán bảng** và dán bằng Ctrl+V. Cũng có thể tải xuống dưới dạng Excel rồi nhập.
 2. Xác nhận trang tính và hàng tiêu đề. Kiểm tra các cột ghép sẵn. Có thể chọn cột khác hoặc bỏ ghép. Cần mã hóa đơn, ngày và ít nhất một trong hai trường đơn giá hoặc tổng tiền. Thiếu số lượng thì dùng 1. Thiếu chi nhánh, nhóm hàng hay thanh toán thì dùng “Chưa rõ”.
-3. Chọn cách đọc ngày và số khi được hỏi. Ưu tiên ngày YYYY-MM-DD. Với văn bản 100.000, kiểu Việt Nam cho 100 nghìn, kiểu Mỹ cho 100. Số Excel được đọc theo giá trị gốc. Số lượng cần là số nguyên dương. Dùng một loại tiền tệ trong mỗi bảng.
+3. Chọn cách đọc ngày và số khi được hỏi. Ưu tiên ngày YYYY-MM-DD. Ngày mơ hồ như 01/02/2026 luôn cần chọn rõ thứ tự ngày/tháng/năm hoặc tháng/ngày/năm (hoặc dùng cấu hình đã lưu), dù các dòng khác có gợi ý một định dạng. Chế độ tự nhận diện chỉ đọc ngày ISO, ngày Excel và ngày văn bản không mơ hồ; không tự suy diễn ngày mơ hồ. Với văn bản 100.000, kiểu Việt Nam cho 100 nghìn, kiểu Mỹ cho 100. Số Excel được đọc theo giá trị gốc. Số lượng cần là số nguyên dương. Dùng một loại tiền tệ trong mỗi bảng.
 4. Thuế là tiền **từng dòng**. Ô Excel định dạng phần trăm hoặc văn bản 5% được tính theo tỷ lệ. Với giá trị thường, chọn “Thuế suất” cho số 5 hoặc “Tỷ lệ” cho 0,05 nếu muốn áp dụng 5%. Nếu thiếu thuế, chỉ đánh dấu thuế bằng 0 khi phù hợp.
 5. Chọn tổng trước hoặc sau thuế. Nếu đã ghép đơn giá và tổng, giá trị phải khớp đến 4 số lẻ. Không ghép tổng cả hóa đơn vào từng mặt hàng. Khi suy ra đơn giá từ tổng, phép chia không biểu diễn chính xác trong 4 số lẻ có thể bị từ chối.
 6. Nếu một mã có nhiều mặt hàng, kiểm tra từng dòng rồi bật **Nhiều dòng mỗi hóa đơn**. Cùng mã phải cùng ngày, chi nhánh và kênh. Mỗi dòng được cộng một lần, kể cả các dòng giống hệt nhau. Số hóa đơn tính theo số mã phân biệt.
@@ -24,7 +24,9 @@
 
 Mở public/index.html trong Chrome hoặc Edge. Trên Vercel chọn thư mục đầu ra public, không cần chạy lệnh build.
 
-Kiểm thử với Node.js 22 trở lên và Chrome đã cài đặt. Chạy npm install --no-save --no-package-lock playwright rồi node tests/import.cjs. Có thể truyền URL sau tên tệp để kiểm tra bản triển khai. Các ca tùy chọn dùng TEST_BOOK, TEST_CSV cho đường dẫn Excel/CSV và TEST_SHEETS cho JSON gồm hai ma trận 10 cột theo mẫu, lần lượt là dữ liệu hiển thị và số gốc. Các tệp bên ngoài không được đưa vào kho.
+Chạy `node --test tests/date-order.cjs` để kiểm thử riêng việc đọc ngày, không cần trình duyệt.
+
+Kiểm thử giao diện với Node.js 22 trở lên và Chrome đã cài đặt. Chạy npm install --no-save --no-package-lock playwright rồi node tests/import.cjs. Có thể truyền URL sau tên tệp để kiểm tra bản triển khai. Các ca tùy chọn dùng TEST_BOOK, TEST_CSV cho đường dẫn Excel/CSV và TEST_SHEETS cho JSON gồm hai ma trận 10 cột theo mẫu, lần lượt là dữ liệu hiển thị và số gốc. Các tệp bên ngoài không được đưa vào kho.
 
 Dữ liệu minh họa từ [Supermarket Sales của faresashraf1001](https://www.kaggle.com/datasets/faresashraf1001/supermarket-sales). Thư viện [SheetJS CE](https://sheetjs.com/) có giấy phép trong public.
 

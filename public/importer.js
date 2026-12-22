@@ -250,8 +250,10 @@ const Ledger = (() => {
             fail((head[j] || "Tổng tiền") + " • " + e.message);
           }
         };
+        // An inferred batch format is only a hint. Ambiguous dates require
+        // an explicit format selected in the wizard (or a saved preference).
         let id = text(0),
-          day = date(get(1), order, epoch);
+          day = date(get(1), c.order, epoch);
         let [branch, group, payment] = [2, 3, 4].map((j) =>
           map[j] < 0 ? "Chưa rõ" : text(j),
         );

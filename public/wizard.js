@@ -85,12 +85,18 @@
               ? "\n… và " + (errors.length - 6) + " lỗi khác"
               : ""),
         );
-      if (order !== "auto" && config.order === "auto")
+      if (order !== "auto" && config.order === "auto") {
+        const ambiguous = errors.some((e) => e.includes("chưa rõ thứ tự"));
         warnings.push(
-          "Ngày tự nhận diện theo " +
+          (ambiguous
+            ? "Gợi ý từ các ngày không mơ hồ: "
+            : "Ngày tự nhận diện theo ") +
             (order === "mdy" ? "tháng/ngày/năm" : "ngày/tháng/năm") +
-            ".",
+            (ambiguous
+              ? ". Hãy chọn đúng thứ tự ngày trước khi nhập."
+              : "."),
         );
+      }
       if (config.map[7] >= 0 && config.vat === "auto")
         warnings.push(
           "Thuế tự động: ô % và cột thuế suất tính theo tỷ lệ, số thường là tiền thuế.",
